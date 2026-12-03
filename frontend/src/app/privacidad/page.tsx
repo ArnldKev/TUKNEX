@@ -8,6 +8,7 @@ export const metadata = pageMetadata('/privacidad');
 const privacySections = [
   ['cuenta-y-proyectos', 'Cuenta y proyectos'],
   ['confirmar-contactos', 'Confirmación de contactos'],
+  ['descubrimiento', 'Ideas y entrevistas'],
   ['avance', 'Avance en el cotizador'],
   ['estimacion-y-pdf', 'Estimación y PDF'],
   ['dictado', 'Dictado'],
@@ -38,6 +39,13 @@ export default function PrivacyPage() {
           <article id="confirmar-contactos" tabIndex={-1}>
             <h2>Confirmar tus contactos</h2>
             <p>Cuando el envío está habilitado, usamos proveedores de correo y SMS para enviarte códigos. Confirmar un código demuestra acceso a ese contacto. Al proveedor de correo se envía el correo de destino; al proveedor de SMS, el móvil. El DNI no se envía a esos servicios de verificación.</p>
+          </article>
+          <article id="descubrimiento" tabIndex={-1}>
+            <h2>Descubrimiento de ideas y entrevistas NEXI</h2>
+            <p>El recorrido de proyectos en Diseñar mi proyecto adapta sus preguntas a tus respuestas. Antes del envío, el avance permanece en la pestaña del navegador. La copia de recuperación caduca como máximo en 24 horas y excluye las preguntas marcadas como sensibles, como el nombre del negocio y los contactos, además del título de envío y su autorización. Los textos de otras respuestas sí se conservan y podrían contener datos personales si los incluyes. No escribas información confidencial en un equipo compartido.</p>
+            <p>Al revisar tu idea, autorizar el envío y acceder con una cuenta de cliente verificada, guardamos las respuestas y la versión del cuestionario con tu cuenta. Puedes consultarlas en Mis ideas. El equipo autorizado puede ampliar la entrevista, registrar notas internas, revisar requisitos y preparar documentos. Las entrevistas del equipo se guardan automáticamente y mantienen versiones de los cambios; las versiones aprobadas se conservan sin modificar. Las respuestas que dejan de aplicar a una elección permanecen en el historial, fuera del alcance activo.</p>
+            <p>Las notas internas, tarifas, costes y márgenes no se incluyen en la vista del cliente. El equipo puede guardar archivos de evidencia en la entrevista de forma privada. El cliente y el modo presentación no tienen acceso a esos archivos. Las sugerencias opcionales de IA requieren una revisión del equipo y no confirman por sí mismas un alcance, precio ni contrato. Antes de solicitar IA o dictado se muestra su aviso específico; se puede trabajar sin estas funciones.</p>
+            <p>La conservación de entrevistas enviadas y de sus versiones es distinta de la copia temporal del navegador. Su plazo está pendiente de definición por TUKNEX. Puedes consultar, corregir o solicitar la eliminación de tus datos mediante <a href="/contacto">Contacto</a>.</p>
           </article>
           <article id="avance" tabIndex={-1}>
             <h2>Tu avance en el cotizador</h2>

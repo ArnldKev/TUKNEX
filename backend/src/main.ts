@@ -59,12 +59,16 @@ export async function createApp() {
     exposedHeaders: ['Content-Disposition', 'X-Nexi-Reference', 'Retry-After'],
     credentials: true,
   });
+  app.use(['/api/team/discovery-interviews','/api/admin/discovery-templates','/api/admin/discovery-pricing','/api/account/discovery-interviews'],json({limit:'1mb'}));
   app.use(json({ limit: '96kb' }));
   const publicLimit={windowMs:15*60*1000,limit:5,standardHeaders:'draft-8' as const,legacyHeaders:false,message:{message:'Demasiadas solicitudes. Espera unos minutos e inténtalo otra vez.'}};
   app.use('/api/public/contact',rateLimit(publicLimit));
+  app.use('/api/account/discovery-interviews',rateLimit({...publicLimit,limit:20,skip:req=>req.method==='GET'}));
+  app.use('/api/team/discovery-interviews',rateLimit({...publicLimit,limit:300,skip:req=>req.method==='GET'}));
   app.use('/api/quote-drafts',rateLimit({...publicLimit,limit:10,skip:req=>!(req.method==='POST' && (req.path==='/' || req.path==='/session'))}));
   app.use('/api/quote-drafts',rateLimit({...publicLimit,limit:120,skip:req=>req.method==='GET'}));
   app.use('/api/quote-drafts',rateLimit({...publicLimit,limit:500,skip:req=>req.method!=='GET'}));
+  app.use('/api/discovery/dictate',rateLimit({...publicLimit,limit:30}));
   app.use('/api/quote-ai/audio/dictate',rateLimit({...publicLimit,limit:30,skip:req=>req.method==='GET'}));
   app.use('/api/quote-ai',rateLimit({...publicLimit,limit:20,skip:req=>req.method==='GET'||req.path==='/audio/dictate'}));
   app.use('/api/billing/quote-ai',rateLimit({...publicLimit,limit:20,skip:req=>req.method==='GET'}));

@@ -1,0 +1,45 @@
+/* Shared controls inherit --ds-* from the public or private experience. */
+.ds-question { min-inline-size: 0; }
+.ds-question-error { color: var(--ds-error, #ffb7b2); line-height: 1.5; }
+.ds-question .ds-selection strong svg { vertical-align: middle; }
+.ds-button { display: inline-flex; gap: 8px; justify-content: center; align-items: center; min-height: 44px; padding: 10px 15px; border: 1px solid var(--ds-line); border-radius: 9px; background: var(--ds-raised); color: var(--ds-text); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; }
+.ds-button.primary { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-bg); }
+.ds-button.quiet { background: transparent; }
+.ds-button.danger { color: var(--ds-error); }
+.ds-button svg { flex: none; }
+.ds-question-list { display: grid; gap: 24px; }
+.ds-selection-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ds-selection { text-align: left; border: 1px solid var(--ds-line); background: var(--ds-bg); color: var(--ds-text); border-radius: 10px; padding: 18px; min-height: 90px; font: inherit; }
+.ds-selection[aria-pressed=true] { border-color: var(--ds-accent); background: var(--ds-raised); box-shadow: inset 0 0 0 1px var(--ds-accent); }
+.ds-selection strong { display: block; font-size: 16px; margin-bottom: 7px; }
+.ds-selection small { font-size: 13px; color: var(--ds-muted); line-height: 1.5; display: block; }
+.ds-question { padding: 24px; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-panel); min-width: 0; scroll-margin-top: 110px; }
+.ds-question legend { padding: 0; font-size: 18px; font-weight: 600; line-height: 1.5; }
+.ds-question .ds-question-description { color: var(--ds-muted); line-height: 1.65; margin: 8px 0 18px; font-size: 15px; }
+.ds-question label { font-size: 16px; line-height: 1.5; }
+.ds-question-help { font-size: 14px; color: var(--ds-muted); line-height: 1.65; margin: 14px 0; }
+.ds-question-help summary { cursor: pointer; padding-block: 8px; min-height: 40px; color: var(--ds-accent); }
+.ds-question-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ds-line); }
+.ds-question-status label { font-size: 13px; color: var(--ds-muted); }
+.ds-question-status select { width: auto !important; max-width: 100%; min-height: 44px !important; padding: 8px !important; font-size: 14px !important; }
+.ds-options { display: grid; gap: 8px; }
+.ds-option { display: flex; align-items: start; gap: 11px; padding: 12px; border: 1px solid var(--ds-line); border-radius: 8px; min-height: 48px; cursor: pointer; }
+.ds-option input { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--ds-accent); }
+.ds-option small { color: var(--ds-muted); display: block; line-height: 1.5; margin-top: 5px; }
+.ds-repeat-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: start; }
+.ds-repeat-row > input { flex: 1; }
+.ds-table-wrap { max-width: 100%; overflow-x: auto; margin-block: 16px; }
+.ds-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.ds-table :is(td,th) { padding: 12px; border-bottom: 1px solid var(--ds-line); vertical-align: top; }
+.ds-table th { color: var(--ds-muted); font-size: 12px; font-weight: 600; }
+.ds-table input { min-width: 140px !important; }
+.ds-table input[type=checkbox] { min-width: 18px !important; min-height: 18px; accent-color: var(--ds-accent); }
+.ds-question :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { width:100%; min-width:0; background:var(--ds-bg); border:1px solid var(--ds-line); border-radius:8px; color:var(--ds-text); padding:12px; min-height:46px; font:inherit; font-size:16px; line-height:1.5; }
+.ds-question textarea { resize:vertical; }
+.ds-question :is(button,input,select,textarea,summary):focus-visible { outline:3px solid var(--ds-focus); outline-offset:3px; }
+.ds-question button { touch-action:manipulation; cursor:pointer; }
+.ds-question button:disabled { cursor:default; opacity:.55; }
+@media (max-width:600px) { .ds-question { padding:18px; } .ds-selection-grid { grid-template-columns:1fr; } .ds-question-status select { font-size:16px !important; } }
+@media (hover:hover) and (pointer:fine) { .ds-selection:not(:disabled):hover { border-color:var(--ds-accent); } }
+
+.ds-question-status select { font-size:16px !important; }

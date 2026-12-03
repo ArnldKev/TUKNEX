@@ -77,7 +77,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
             <Link className="fc-mobile-quote" href="/cotizar" onClick={() => setOpen(false)}>
-              Cotizar <ArrowUpRight size={16} />
+              Diseñar mi proyecto <ArrowUpRight size={16} />
             </Link>
           </nav>
           <div className="xp-nav-actions">
@@ -95,7 +95,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <UserRound size={18} />{user&&<span>{user.name}</span>}
             </Link>
             <Link className="button button-primary button-sm" href="/cotizar">
-              Cotizar <ArrowUpRight size={15} />
+              Diseñar mi proyecto <ArrowUpRight size={15} />
             </Link>
             <button
               type="button"

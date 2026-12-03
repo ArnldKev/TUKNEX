@@ -371,7 +371,7 @@ function ClientPortalContent({ section }: { section: ClientSection }) {
               <button className="platform-secondary" onClick={() => window.print()}>
                 Imprimir resumen
               </button>
-              <Link className="platform-button" href={`/cotizar?tipo=${selected.projectType}`}>
+              <Link className="platform-button" href={`/cotizar/web?tipo=${selected.projectType}`}>
                 Volver a cotizar
                 <ArrowRight size={16} />
               </Link>

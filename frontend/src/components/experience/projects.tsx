@@ -87,7 +87,7 @@ export function ProjectsExperience() {
                   </small>
                 </div>
 
-                <Link className="xp-text-link" href={`/cotizar?tipo=${project.type}`}>
+                <Link className="xp-text-link" href={`/cotizar/web?tipo=${project.type}`}>
                   Quiero un proyecto para mi negocio <ArrowUpRight size={17} />
                 </Link>
               </div>
