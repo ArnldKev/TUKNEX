@@ -72,5 +72,5 @@ export class QuoteAudioController{
   const input=parse(audioTextRequestSchema,body);return this.audio.run(req,res,'organize',signal=>organizeAudio(input.field,input.text,signal));
  }
 }
-@Module({providers:[QuoteAudioService,AudioAccess],controllers:[QuoteAudioController]})
+@Module({providers:[QuoteAudioService,AudioAccess],controllers:[QuoteAudioController],exports:[QuoteAudioService]})
 export class QuoteAudioModule{}

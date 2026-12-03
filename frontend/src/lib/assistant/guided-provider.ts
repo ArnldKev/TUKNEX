@@ -198,5 +198,5 @@ export function recommendationUrl(recommendation: AssistantRecommendation): stri
   });
   if (recommendation.sector && ['food', 'commerce', 'services'].includes(recommendation.sector))
     params.set('sector', recommendation.sector);
-  return `/cotizar?${params.toString()}`;
+  return `/cotizar/web?${params.toString()}`;
 }

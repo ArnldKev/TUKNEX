@@ -9,7 +9,7 @@ test('restaurant menu and WhatsApp recommends a catalog, without sending or navi
   });
   assert.equal(reply.recommendation?.projectType, 'catalog');
   assert.equal(reply.recommendation?.features.includes('payments'), false);
-  assert.match(recommendationUrl(reply.recommendation!), /^\/cotizar\?tipo=catalog/);
+  assert.match(recommendationUrl(reply.recommendation!), /^\/cotizar\/web\?tipo=catalog/);
   assert.equal(reply.mode, 'guided-demo');
 });
 test('knowledge and unknown topics are honest guided responses', async () => {

@@ -1,0 +1,31 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Download, Lightbulb, RefreshCw } from 'lucide-react';
+import { RoleGate, useDemoAuth } from '@/lib/platform/auth';
+import { AccountShell } from '@/components/auth/account-shell';
+import { RecordDetail } from '@/components/records/record-detail';
+import { billingBase, billingRequest, savePdf } from '@/lib/billing/api';
+import type { publicDiscoveryProjection } from '@/lib/discovery/engine';
+import { discoveryAnswerText } from '@/lib/discovery-public';
+import './client-ideas.css';
+
+type Idea = { id: string; title: string; revision: number; updatedAt: string; document: ReturnType<typeof publicDiscoveryProjection>; analysis: { activeQuestionIds: string[] } };
+const labels: Record<string,string> = { draft:'Recibida',incomplete:'Por conversar',pending_validation:'En revisión',ready_estimate:'Preparando propuesta',ready_approval:'Revisando alcance',approved:'Alcance revisado por el equipo' };
+export function ClientIdeas() {
+ const {user} = useDemoAuth();
+ return <RoleGate allowed={['client']}><IdeasContent key={user?.id}/></RoleGate>;
+}
+function IdeasContent() {
+ const [ideas,setIdeas] = useState<Idea[]>([]),[selected,setSelected] = useState<string|null>(null),[loading,setLoading] = useState(true),[error,setError] = useState(''),[refresh,setRefresh] = useState(0),[downloading,setDownloading] = useState(false),[search,setSearch] = useState('');
+ const idea=ideas.find(item=>item.id===selected);
+ useEffect(()=>{const controller=new AbortController();setLoading(true);setError('');void billingRequest<Idea[]>('account/discovery-interviews',{signal:controller.signal}).then(setIdeas).catch(reason=>{if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'No pudimos cargar tus ideas.');}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[refresh]);
+ async function download(format:'pdf'|'md'|'json') {
+  if(!idea||downloading)return;setDownloading(true);setError('');
+  try{const response=await fetch(`${billingBase}/api/account/discovery-interviews/${encodeURIComponent(idea.id)}/export?format=${format}&kind=commercial&audience=client`,{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(30000)});if(!response.ok){const body=await response.json().catch(()=>null);throw Error(body?.message||'No se pudo preparar el documento.');}savePdf(await response.blob(),`TUKNEX-mi-idea-r${idea.revision}.${format}`);}
+  catch(reason){setError(reason instanceof Error?reason.message:'No pudimos descargar tu idea.');}finally{setDownloading(false);}
+ }
+ return <AccountShell title="Mis ideas"><div className="client-ideas"><header className="client-ideas-heading"><div><span>DESCUBRIMIENTO DE PROYECTOS</span><h1>Todo lo que quieres construir.</h1><p>Tus ideas enviadas, las decisiones por conversar y el alcance que vamos definiendo contigo.</p></div><Link className="platform-primary" href="/cotizar">Explorar una idea <ArrowRight size={17}/></Link></header><div className="client-ideas-toolbar"><label>Buscar mis ideas<input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nombre del proyecto"/></label><button className="platform-secondary" disabled={loading} onClick={()=>setRefresh(value=>value+1)}><RefreshCw size={16}/>Actualizar</button></div>{error&&<p className="platform-error" role="alert">{error}</p>}{loading?<p role="status">Cargando tus ideas…</p>:ideas.length===0?<section className="client-ideas-empty"><Lightbulb size={32}/><h2>Tu próxima idea empieza contigo.</h2><p>Cuéntanos qué necesita tu negocio. No hace falta tener todas las respuestas.</p><Link href="/cotizar">Darle forma a mi idea →</Link></section>:<div className="client-ideas-grid">{ideas.filter(item=>item.title.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es'))).map(item=><article key={item.id}><span className="client-idea-status">{labels[item.document.status]||'En revisión'}</span><h2>{item.title}</h2><p>Última actualización: {new Date(item.updatedAt).toLocaleDateString('es-PE')} · Versión {item.revision}</p><button className="platform-secondary" onClick={()=>setSelected(item.id)}>Ver mi idea <ArrowRight size={16}/></button></article>)}</div>}</div>
+ {idea&&<RecordDetail title={idea.title} subtitle={`${labels[idea.document.status]||'En revisión'} · Versión ${idea.revision}`} onClose={()=>setSelected(null)} actions={<>{(['pdf','md','json'] as const).map(format=><button className="platform-secondary" disabled={downloading} key={format} onClick={()=>void download(format)}><Download size={15}/>{format==='md'?'Texto Markdown':format.toUpperCase()}</button>)}</>}><div className="client-ideas client-idea-detail">{error&&<p className="platform-error" role="alert">{error}</p>}<p>Esta es la información compartida de tu proyecto. Las decisiones pendientes se revisan contigo antes de cerrar el alcance. Una solicitud o una propuesta preliminar no constituye un contrato.</p>{idea.document.commercial&&<section><h3>Propuesta comercial revisada</h3><p>{new Intl.NumberFormat('es-PE',{style:'currency',currency:idea.document.commercial.currency}).format(idea.document.commercial.once.min)} – {new Intl.NumberFormat('es-PE',{style:'currency',currency:idea.document.commercial.currency}).format(idea.document.commercial.once.max)}</p><p>{idea.document.commercial.timeline}</p><p>{idea.document.commercial.paymentTerms}</p></section>}<dl>{idea.document.template.questions.filter(question=>idea.analysis.activeQuestionIds.includes(question.id)).map(question=><div key={question.id}><dt>{question.title}</dt><dd>{discoveryAnswerText(idea.document.answers[question.id]?{...idea.document.answers[question.id],evidence:[]}:undefined,question)}</dd></div>)}</dl>{idea.document.requirements.length>0&&<section><h3>Lo que hemos definido</h3>{idea.document.requirements.map(requirement=><article key={requirement.id}><h4>{requirement.id} · {requirement.title}</h4><p>{requirement.description}</p>{requirement.acceptanceCriteria.length>0&&<ul>{requirement.acceptanceCriteria.map((criterion,index)=><li key={index}>{criterion}</li>)}</ul>}</article>)}</section>}<Link href="/mi-cuenta/mensajes">Conversar con el equipo →</Link></div></RecordDetail>}
+ </AccountShell>;
+}

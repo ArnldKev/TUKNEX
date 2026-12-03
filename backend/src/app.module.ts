@@ -1,3 +1,4 @@
+import {DiscoveryModule} from './discovery/discovery.module';
 import {DossiersModule} from './documents/project-dossiers';
 import {AddendaModule} from './billing/addenda';
 import {PaymentReportsModule} from './billing/payment-reports';
@@ -29,7 +30,7 @@ class HealthController {
   @Get('health') async health() {await this.db.query('SELECT 1'); return {status:'ok'};}
 }
 @Module({
-  imports: [DossiersModule, AddendaModule, PaymentReportsModule, NexiReportsModule, QuoteResponsesModule, NotificationsModule, ProjectTrackingModule, ClientAssociationsModule, OnlineContractModule, TeamModule, QuoteAudioModule, QuoteAiModule, DatabaseModule, QuoteDraftsModule, AuthModule, BillingModule, DocumentsModule, QuoteRequestsModule, ContactModule, ReviewsModule],
+  imports: [DiscoveryModule, DossiersModule, AddendaModule, PaymentReportsModule, NexiReportsModule, QuoteResponsesModule, NotificationsModule, ProjectTrackingModule, ClientAssociationsModule, OnlineContractModule, TeamModule, QuoteAudioModule, QuoteAiModule, DatabaseModule, QuoteDraftsModule, AuthModule, BillingModule, DocumentsModule, QuoteRequestsModule, ContactModule, ReviewsModule],
   controllers: [BillingController, PublicController, DocumentController, HealthController, AccountController],
 })
 export class AppModule {}

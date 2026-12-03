@@ -1,0 +1,22 @@
+.client-ideas { color:var(--tk-ink-on-dark); min-width:0; }
+.client-ideas-heading { display:flex; gap:24px; align-items:center; justify-content:space-between; margin-bottom:32px; }
+.client-ideas-heading span { color:var(--tk-accent); font-size:12px; letter-spacing:.12em; }
+.client-ideas-heading h1 { font-family:var(--tk-display); font-size:clamp(28px,3vw,42px); letter-spacing:-.035em; line-height:1.15; margin:12px 0; }
+.client-ideas-heading p,.client-ideas article p,.client-ideas-empty p,.client-idea-detail > p { color:var(--tk-muted-on-dark); line-height:1.65; }
+.client-ideas-toolbar { display:flex; gap:20px; align-items:end; margin-bottom:24px; }
+.client-ideas-toolbar label { display:block; width:min(100%,440px); font-size:14px; }
+.client-ideas-toolbar input { display:block; width:100%; padding:14px; margin-top:8px; font-size:16px; border:1px solid var(--tk-line-on-dark); border-radius:9px; background:var(--tk-navy); color:var(--tk-ink-on-dark); }
+.client-ideas-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.client-ideas-grid > article,.client-ideas-empty { padding:28px; background:var(--tk-navy); border:1px solid var(--tk-line-on-dark); border-radius:16px; }
+.client-ideas-grid h2 { font-family:var(--tk-display); font-size:23px; overflow-wrap:anywhere; }
+.client-idea-status { display:inline-block; font-size:12px; color:var(--tk-accent); border:1px solid var(--tk-line-on-dark); padding:6px 10px; border-radius:30px; }
+.client-ideas-empty { text-align:center; padding:48px 24px; }
+.client-ideas a { color:var(--tk-accent); }
+.client-ideas .platform-primary { color:var(--tk-night); }
+.client-ideas button,.client-ideas a { min-height:44px; touch-action:manipulation; }
+.client-ideas :focus-visible { outline:3px solid var(--tk-focus); outline-offset:3px; }
+.client-idea-detail dl > div { border-bottom:1px solid var(--tk-line-on-dark); padding:20px 0; }
+.client-idea-detail dt { font-size:14px; color:var(--tk-muted-on-dark); margin-bottom:8px; }
+.client-idea-detail dd { font-size:16px; line-height:1.65; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.client-idea-detail article { border:1px solid var(--tk-line-on-dark); border-radius:12px; padding:20px; margin:16px 0; }
+@media(max-width:760px){.client-ideas-heading{align-items:start;flex-direction:column}.client-ideas-grid{grid-template-columns:1fr}.client-ideas-toolbar{flex-wrap:wrap}.client-ideas-grid > article{padding:22px}}

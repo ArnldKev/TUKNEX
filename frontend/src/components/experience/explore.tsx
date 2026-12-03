@@ -137,7 +137,7 @@ export function ExploreExperience() {
                     : 'Sujeto al alcance. Dominio y alojamiento se confirman por separado.'}
               </small>
             </div>
-            <Link className="button button-primary" href={'/cotizar?tipo=' + kind}>
+            <Link className="button button-primary" href={'/cotizar/web?tipo=' + kind}>
               Cotizar {selected.title.toLowerCase()} <ArrowUpRight size={18} />
             </Link>
             <span className="v5-service-duration">Plazo orientativo · {selected.duration}</span>
@@ -229,7 +229,7 @@ export function ExploreExperience() {
           <button className="button button-outline" onClick={openNexi}>
             <MessageCircle size={18} /> Hablar con NEXI
           </button>
-          <Link className="xp-text-link" href="/cotizar?tipo=redesign">
+          <Link className="xp-text-link" href="/cotizar/web?tipo=redesign">
             <RefreshCw size={16} /> Mejorar mi web <ArrowUpRight size={16} />
           </Link>
         </div>
