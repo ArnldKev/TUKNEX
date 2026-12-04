@@ -21,7 +21,7 @@ En Entrevistas NEXI puedes completar notas, reglas, roles, criterios de aceptaci
 ## Preparar publicación
 
 1. Revisa estos cambios y conserva el mismo commit para Render y Netlify. Ejecuta `npm run test:discovery` en backend y `npm test`, `npm run typecheck` y `npm run lint` en frontend.
-2. Publica primero el backend en el servicio Render existente con los comandos de `deploy/RENDER_NETLIFY.md`. Las migraciones `022_discovery.sql` y `023_discovery_evidence.sql` crean las tablas de descubrimiento y evidencia. El backend registra las plantillas al iniciar. Confirma que `/health` y `/api/discovery/templates` respondan antes de pasar al frontend.
+2. Publica primero el backend en el servicio Render existente con los comandos de `deploy/RENDER_NETLIFY.md`. Las migraciones `022_discovery.sql`, `023_discovery_evidence.sql` y `024_discovery_quick_estimate.sql` preparan descubrimiento, evidencia y referencias de precio. El backend registra las plantillas al iniciar. Confirma que `/health` y `/api/discovery/templates` respondan antes de pasar al frontend.
 3. Publica en Netlify el mismo commit, base `frontend`, comando `npm run build:release`, salida `out` y `NEXT_PUBLIC_API_URL=/`. La configuración existente envía `/api/*` a Render. Mantén los valores de producción de los servicios existentes.
 4. Comprueba en el entorno publicado las rutas de la tabla, incluyendo un envío con cuenta de prueba, revisión administrativa y descarga de un documento. Si ya está configurado Groq, comprueba dictado con micrófono real y una consulta sintética de IA.
 
@@ -43,3 +43,13 @@ Pendientes para una publicación real. Micrófono en un teléfono físico y prue
 - `frontend/src/components/discovery/` contiene el cuestionario, la entrevista profesional, el panel de ideas y los editores. Las cuatro rutas se encuentran en `frontend/src/app/`.
 - `backend/src/discovery/` contiene permisos, persistencia, IA, dictado, evidencias y exportación. `backend/src/domain/discovery/` y `frontend/src/lib/discovery/` comparten el modelo y las reglas.
 - [Auditoría y plan](NEXI_2_AUDITORIA_Y_PLAN.md), [motor de preguntas](NEXI_2_DOMINIO.md), [panel administrativo](NEXI_2_ADMIN.md) y [API y pruebas](NEXI_2_API_Y_PRUEBAS.md).
+
+## Estimación rápida y lectura
+
+NEXI utiliza el tema Azul noche, texto Segoe UI de 18 px y un botón Letra grande que amplía la lectura a 22 px y guarda la preferencia en el navegador. La preferencia se comparte entre el recorrido público y el espacio de entrevistas y no modifica los datos del proyecto.
+
+En `/cotizar`, el cliente puede obtener un rango antes de responder todo el cuestionario. Selecciona una página informativa, sitio empresarial o catálogo, y las funciones principales. La API calcula el rango con los precios actuales. Si el cliente solicita una entrevista, el servidor vuelve a validar el mismo rango, guarda el interés con autorización, y carga las funciones elegidas en la entrevista. Si un importe cambió, el cliente revisa una estimación nueva antes de confirmar. Para tiendas y sistemas a medida sigue disponible el recorrido guiado.
+
+El equipo ve el rango inicial, la entrevista de alcance y la preparación de la cotización formal en el mismo proyecto de NEXI. Las preguntas se organizan por módulo y estado. La ayuda administrativa incluye ejemplos editables de contacto, reservas, inventario y producción. Una propuesta aplicada queda pendiente de validación, con confirmación previa si reemplaza una respuesta. Después de aprobar el alcance, puede descargarse la propuesta y abrirse el módulo de cotizaciones formales para registrarla y enviarla.
+
+Verificación de esta mejora. TypeScript del frontend y lint de los componentes modificados aprobados. Pasaron 56 comprobaciones de estimación en la API, tres regresiones del calculador público y seis pruebas de ayuda visual. En Chromium, una página informativa con WhatsApp mostró S/ 200–240, se envió con una cuenta de prueba y el mismo rango apareció en Mis ideas y en la entrevista del administrador. Se verificó que la cotización siga pendiente de aprobación y que la ayuda de reservas pueda abrirse y descartarse sin reemplazar una respuesta. En 390 px, la letra grande llegó a 22 px y se conservó al recargar.

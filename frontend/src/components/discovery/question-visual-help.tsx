@@ -1,0 +1,71 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { ArrowDown, ArrowRight, Boxes, CalendarDays, Check, CircleHelp, Clock3, FileText, Layers3, MessageCircle, PencilLine, ShieldCheck } from 'lucide-react';
+import type { DiscoveryAnswer, DiscoveryQuestion } from '@/lib/discovery/schema';
+import { discoveryValueLabel } from '@/lib/discovery/engine';
+import { bookingExampleError, initialBookingExample, planHelpApplication, questionHelpTopics, visualExampleValue, visualHelpTopics, type BookingExample, type VisualHelpTopic } from './question-help-data';
+import './question-visual-help.css';
+
+const topicNames: Record<VisualHelpTopic,string>={contact:'Contacto',booking:'Reservas y horarios',inventory:'Inventario',production:'Producción'};
+const productionSteps=[
+ {title:'Preparación',detail:'Comprobar materiales y responsables antes de iniciar. ¿Qué pasa si falta un material?'},
+ {title:'Fabricación',detail:'Registrar cantidades y avances por responsable. ¿Se aceptan avances parciales?'},
+ {title:'Control de calidad',detail:'El supervisor aprueba o devuelve a revisión. ¿Qué ocurre con defectos y retrabajos?'},
+ {title:'Ingreso a almacén',detail:'Ingresar únicamente cantidades aprobadas. ¿Cuál es el evento exacto que aumenta el stock?'},
+];
+function ContactPreview({variant}:{variant:string}){
+ return <div className="ds-guide-preview"><div className="ds-guide-window"><span/><span/><span/><small>Tu negocio · ejemplo</small></div>{variant==='form'?<div className="ds-guide-form"><div className="ds-guide-preview-title"><FileText size={19}/><strong>Cuéntanos qué necesitas</strong></div><div><span>Nombre</span><p>Ejemplo: Ana</p></div><div><span>Medio de contacto</span><p>Correo o teléfono</p></div><div><span>Tu consulta</span><p>Me gustaría conocer sus servicios…</p></div><div className="ds-guide-demo-submit">Enviar consulta <ArrowRight size={15}/></div><p className="ds-guide-caption">La solicitud llega organizada. Falta definir quién la atiende.</p></div>:<div className="ds-guide-chat"><div className="ds-guide-preview-title"><MessageCircle size={20}/><strong>Conversación por WhatsApp</strong></div><div className="ds-guide-bubble">Hola, me interesa este servicio. ¿Me pueden orientar?</div><div className="ds-guide-bubble reply">¡Hola! Cuéntanos qué necesitas.</div><p className="ds-guide-caption">El botón abre el chat. El seguimiento requiere una decisión adicional.</p></div>}</div>;
+}
+function BookingPreview({value,onChange}:{value:BookingExample;onChange(value:BookingExample):void}){
+ return <><div className="ds-guide-switches" aria-label="Ejemplo de reservas">{([['none','Sin reservas'],['single','Horario continuo'],['split','Horario partido']] as const).map(([mode,label])=><button type="button" key={mode} aria-pressed={value.mode===mode} onClick={()=>onChange({...value,mode})}>{label}</button>)}</div><div className="ds-guide-preview ds-guide-calendar"><div className="ds-guide-preview-title"><CalendarDays size={20}/><strong>{value.mode==='none'?'Solo información de atención':'Disponibilidad de ejemplo'}</strong></div><div className="ds-guide-week" aria-label="Ejemplo de lunes a viernes">{['Lun','Mar','Mié','Jue','Vie'].map(day=><span key={day}>{day}</span>)}</div>{value.mode==='none'?<div className="ds-guide-empty"><Clock3 size={27}/><strong>Mostrar horarios no crea reservas</strong><p>El cliente consulta cuándo atiendes y se comunica con el negocio. No se bloquean citas.</p></div>:<><div className="ds-guide-timeblock"><Clock3 size={17}/><label>Desde<input type="time" aria-label="Inicio del primer bloque de ejemplo" value={value.start} onChange={event=>onChange({...value,start:event.target.value})}/></label><ArrowRight size={16}/><label>Hasta<input type="time" aria-label="Fin del primer bloque de ejemplo" value={value.end} onChange={event=>onChange({...value,end:event.target.value})}/></label></div>{value.mode==='split'&&<><p className="ds-guide-pause">Pausa · sin disponibilidad entre bloques</p><div className="ds-guide-timeblock"><Clock3 size={17}/><label>Desde<input type="time" aria-label="Inicio del segundo bloque de ejemplo" value={value.secondStart} onChange={event=>onChange({...value,secondStart:event.target.value})}/></label><ArrowRight size={16}/><label>Hasta<input type="time" aria-label="Fin del segundo bloque de ejemplo" value={value.secondEnd} onChange={event=>onChange({...value,secondEnd:event.target.value})}/></label></div></>}<p className="ds-guide-caption">Edita los bloques para conversar. La duración, capacidad y confirmación de citas siguen por definir.</p></>}</div></>;
+}
+function InventoryPreview({variant}:{variant:string}){
+ const dispatched=variant==='dispatch';
+ return <div className="ds-guide-preview ds-guide-stock"><div className="ds-guide-preview-title"><Boxes size={20}/><strong>{dispatched?'Después de despachar 8 unidades':'Después de reservar 8 unidades'}</strong></div><div className="ds-guide-stock-grid"><div><span>Existencias</span><strong>{dispatched?32:40}</strong><small>Unidades físicas</small></div><div><span>Reservadas</span><strong>{dispatched?0:8}</strong><small>Comprometidas</small></div><div><span>Disponibles</span><strong>32</strong><small>Para nuevos pedidos</small></div></div><div className="ds-guide-stock-bar" aria-hidden="true"><span style={{width:dispatched?'100%':'80%'}}/><i style={{width:dispatched?'0%':'20%'}}/></div><p className="ds-guide-caption">{dispatched?'El despacho descuenta existencias y libera la reserva.':'Reservar disminuye lo disponible; las existencias físicas siguen iguales.'} Cantidades ilustrativas.</p></div>;
+}
+function ProductionPreview(){
+ const [selected,setSelected]=useState(0);
+ return <div className="ds-guide-preview ds-guide-production"><div className="ds-guide-preview-title"><Layers3 size={20}/><strong>Explora una orden de producción</strong></div><ol>{productionSteps.map((step,index)=><li key={step.title}><button type="button" aria-pressed={index===selected} onClick={()=>setSelected(index)}><span>{index+1}</span>{step.title}<ArrowRight size={15}/></button>{index<productionSteps.length-1&&<ArrowDown className="ds-guide-step-link" size={16} aria-hidden="true"/>}</li>)}</ol><p className="ds-guide-step-detail" role="status">{productionSteps[selected].detail}</p></div>;
+}
+function ExampleEditor({question,value,onChange}:{question:DiscoveryQuestion;value:DiscoveryAnswer['value'];onChange(value:DiscoveryAnswer['value']):void}){
+ const id=useId();
+ if(Array.isArray(value)&&value.every(item=>typeof item==='string')){
+  if(question.options.length)return <fieldset className="ds-guide-draft-options"><legend>Adapta las opciones de la propuesta</legend>{question.options.map(option=><label key={option.value}><input type="checkbox" checked={value.includes(option.value)} onChange={()=>onChange(value.includes(option.value)?value.filter(item=>item!==option.value):[...value,option.value])}/><span>{option.label}</span></label>)}</fieldset>;
+  return <label className="ds-guide-editor" htmlFor={id}>Adapta el ejemplo, un elemento por línea<textarea id={id} rows={4} value={value.join('\n')} maxLength={8000} onChange={event=>onChange(event.target.value.split('\n'))}/></label>;
+ }
+ if(typeof value==='string')return <label className="ds-guide-editor" htmlFor={id}>Adapta el ejemplo antes de aplicarlo<textarea id={id} rows={5} maxLength={question.validation.maxLength||8000} value={value} onChange={event=>onChange(event.target.value)}/></label>;
+ return null;
+}
+
+export function QuestionVisualHelp({question,answer,disabled,onApply}:{question:DiscoveryQuestion;answer?:DiscoveryAnswer;disabled:boolean;onApply(answer:DiscoveryAnswer):void}){
+ const topics=questionHelpTopics(question),[chosenTopic,setChosenTopic]=useState<VisualHelpTopic|undefined>(topics[0]),[variant,setVariant]=useState('whatsapp'),[booking,setBooking]=useState(initialBookingExample),[exampleIndex,setExampleIndex]=useState(0);
+ const [edited,setEdited]=useState<{key:string;value:DiscoveryAnswer['value']}|null>(null),[pending,setPending]=useState<{value:DiscoveryAnswer['value'];snapshot:string}|null>(null),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const topic=chosenTopic&&topics.includes(chosenTopic)?chosenTopic:topics[0];
+ const key=JSON.stringify({topic,variant,booking,exampleIndex});
+ const fallback=question.examples.length?['text','textarea','voice'].includes(question.type)?question.examples[exampleIndex]??question.examples[0]:['list','ordered'].includes(question.type)?question.examples:null:null;
+ const candidate=topic?visualExampleValue(question,topic,variant,booking):fallback;
+ const value=edited?.key===key?edited.value:candidate;
+ const bookingError=topic==='booking'?bookingExampleError(booking):null;
+ const snapshot=JSON.stringify(answer??null);
+ if(!topics.length&&!question.help&&!question.examples.length)return null;
+ function choose(next:VisualHelpTopic){setChosenTopic(next);setVariant(next==='inventory'?'reserve':'whatsapp');setPending(null);setError('');setNotice('');}
+ function apply(next:DiscoveryAnswer['value'],confirmed=false){
+  if(disabled)return;
+  const plan=planHelpApplication(question,answer,next);
+  if(plan.errors.length||bookingError){setError(bookingError||plan.errors.join(' '));return;}
+  if(plan.requiresConfirmation&&(!confirmed||pending?.snapshot!==snapshot)){setPending({value:next,snapshot});setError(confirmed?'La respuesta cambió. Revisa la comparación antes de reemplazarla.':'');return;}
+  onApply(plan.answer);setPending(null);setError('');setNotice('Propuesta enviada al campo. Puedes editarla y validarla con el cliente.');
+ }
+ return <details className="ds-guide"><summary><CircleHelp size={19} aria-hidden="true"/><span>Ayuda visual y ejemplos<small>{topic?'Explora un caso y adapta la propuesta':'Una guía para precisar esta respuesta'}</small></span><span className="ds-guide-open-mark" aria-hidden="true">+</span></summary><div className="ds-guide-body">
+  {question.help&&<p className="ds-guide-question-help">{question.help}</p>}
+  {topics.length>1&&<div className="ds-guide-topics" aria-label="Tema de la ayuda">{topics.map(item=><button type="button" key={item} aria-pressed={topic===item} onClick={()=>choose(item)}>{topicNames[item]}</button>)}</div>}
+  {topic&&<><div className="ds-guide-heading"><span>EXPLORA UN EJEMPLO</span><h3>{visualHelpTopics[topic].title}</h3><p>{visualHelpTopics[topic].subtitle}</p></div>{topic==='contact'&&<><div className="ds-guide-switches" aria-label="Canal de contacto de ejemplo"><button type="button" aria-pressed={variant!=='form'} onClick={()=>{setVariant('whatsapp');setPending(null);}}>WhatsApp</button><button type="button" aria-pressed={variant==='form'} onClick={()=>{setVariant('form');setPending(null);}}>Formulario</button></div><ContactPreview variant={variant}/></>}{topic==='booking'&&<BookingPreview value={booking} onChange={next=>{setBooking(next);setPending(null);}}/>}{topic==='inventory'&&<><div className="ds-guide-switches" aria-label="Movimiento de inventario de ejemplo"><button type="button" aria-pressed={variant!=='dispatch'} onClick={()=>{setVariant('reserve');setPending(null);}}>Reservar pedido</button><button type="button" aria-pressed={variant==='dispatch'} onClick={()=>{setVariant('dispatch');setPending(null);}}>Despachar pedido</button></div><InventoryPreview variant={variant}/></>}{topic==='production'&&<ProductionPreview/>}<div className="ds-guide-prompts"><h4>Preguntas para precisar el alcance</h4><ul>{visualHelpTopics[topic].prompts.map(prompt=><li key={prompt}>{prompt}</li>)}</ul></div></>}
+  {!topic&&question.examples.length>0&&<><span className="ds-guide-eyebrow">EJEMPLOS ORIENTATIVOS</span>{['text','textarea','voice'].includes(question.type)?<div className="ds-guide-example-picker">{question.examples.map((example,index)=><button type="button" key={`${index}-${example}`} aria-pressed={exampleIndex===index} onClick={()=>{setExampleIndex(index);setPending(null);}}>{example}</button>)}</div>:<ul className="ds-guide-example-list">{question.examples.map((example,index)=><li key={`${index}-${example}`}>{example}</li>)}</ul>}</>}
+  {bookingError&&<p className="ds-guide-error" role="alert">{bookingError}</p>}
+  {value!==null&&value!==undefined&&<div className="ds-guide-draft"><div className="ds-guide-draft-title"><PencilLine size={17}/><strong>Propuesta editable</strong><span>Pendiente de validar</span></div><ExampleEditor question={question} value={value} onChange={next=>{setEdited({key,value:next});setPending(null);setNotice('');}}/><p className="ds-guide-caption">El ejemplo no representa una decisión del cliente. Al usarlo, quedará como propuesta del administrador.</p><button className="ds-guide-apply" type="button" disabled={disabled||!!bookingError} onClick={()=>apply(value)}><PencilLine size={16}/>Usar como propuesta</button></div>}
+  {topic&&value===null&&<p className="ds-guide-context-note">{topic==='booking'&&booking.mode==='none'?'Si no se necesitan reservas, déjalas sin seleccionar y registra esa exclusión en la revisión del alcance. El horario de atención puede existir por separado.':'Usa estas preguntas como guía y registra arriba la respuesta concreta del negocio.'}</p>}
+  {pending&&<div className="ds-guide-confirm" role="alert"><h4>Ya hay una respuesta guardada en este campo</h4><div className="ds-guide-comparison"><div><strong>Respuesta actual</strong><p>{discoveryValueLabel(question,answer?.value??null)}</p></div><div><strong>Nueva propuesta</strong><p>{discoveryValueLabel(question,pending.value)}</p></div></div><p>El reemplazo quedará pendiente de validación, aunque la respuesta anterior estuviera confirmada.</p><div className="ds-guide-confirm-actions"><button className="ds-guide-apply" type="button" disabled={disabled} onClick={()=>apply(pending.value,true)}>Reemplazar con esta propuesta</button><button className="ds-guide-cancel" type="button" onClick={()=>setPending(null)}>Conservar mi respuesta</button></div></div>}
+  {error&&<p className="ds-guide-error" role="alert">{error}</p>}{notice&&<p className="ds-guide-notice" role="status"><Check size={16}/>{notice}</p>}<p className="ds-guide-footer"><ShieldCheck size={14}/>Las miniaturas son ejemplos para conversar. Explorar una opción no modifica el alcance.</p>
+ </div></details>;
+}

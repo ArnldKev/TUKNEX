@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Compass, FileCheck2, GitBranch, Layers3, LockKeyhole, MessageCircle, PencilLine, ShieldCheck, Sparkles, Target } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Compass, FileCheck2, Layers3, LockKeyhole, MessageCircle, PencilLine, Sparkles } from 'lucide-react';
 import { QuoteAuthDialog } from '@/components/auth/quote-auth-dialog';
 import { DiscoveryQuestionField } from './question-field';
 import { DiscoveryWebReference } from './discovery-web-reference';
+import { DiscoveryQuickEstimate } from './discovery-quick-estimate';
+import { NexiTextSize } from './nexi-text-size';
 import { discoveryWebEstimateInput } from '@/lib/discovery-web-reference';
 import { DiscoveryDictationProvider, DiscoveryVoiceButton } from './discovery-dictation';
 import { useDemoAuth } from '@/lib/platform/auth';
@@ -27,17 +29,6 @@ const stageCopy = {
   security: 'Pensemos en las personas que usarán tu solución.',
   validation: 'Acordemos qué es importante y qué podemos resolver juntos.',
 };
-function Blueprint() {
-  return <section className="discovery-blueprint" aria-label="De una idea a un proyecto claro">
-    <header><span><i/> TU IDEA, TOMANDO FORMA</span><GitBranch size={17} aria-hidden="true"/></header>
-    <h2>Menos suposiciones.<br/>Más claridad para crear.</h2>
-    <p>Así conectamos lo que necesitas con lo que vamos a construir.</p>
-    <div className="discovery-map-node"><Target size={23} aria-hidden="true"/><div><strong>Lo que quieres conseguir</strong><small>Tu negocio · Tus retos · Tus objetivos</small></div></div>
-    <div className="discovery-map-line"/>
-    <div className="discovery-map-row"><div className="discovery-map-node"><Layers3 size={21} aria-hidden="true"/><strong>Una solución con sentido</strong><small>Funciones que ayudan a tu negocio</small></div><div className="discovery-map-node"><FileCheck2 size={21} aria-hidden="true"/><strong>Un alcance compartido</strong><small>Prioridades y próximos pasos claros</small></div></div>
-    <div className="discovery-map-caption"><ShieldCheck size={16} aria-hidden="true"/>Tú decides. Nosotros te ayudamos a darle forma.</div>
-  </section>;
-}
 export function PublicDiscovery() {
   const auth = useDemoAuth();
   const [templates, setTemplates] = useState<DiscoveryTemplate[]>(() => [publicDiscoveryTemplate(DEFAULT_DISCOVERY_TEMPLATE)]);
@@ -151,14 +142,36 @@ export function PublicDiscovery() {
   const moduleIds = new Set(selectedModules?.status === 'confirmed' && Array.isArray(selectedModules.value) ? selectedModules.value.filter((value): value is string => typeof value === 'string') : []);
   const modules = document?.template.modules.filter(module => moduleIds.has(module.id)) || [];
   const webReference = review && document ? discoveryWebEstimateInput(document) : null;
+  const quickTemplate = templates.find(template => template.id === DEFAULT_DISCOVERY_TEMPLATE.id) || templates[0];
 
   return <DiscoveryDictationProvider publicTemplate={document ? { id: document.template.id, version: document.template.version } : undefined} mode="client" scopeKey={`${questionId}:${review}`} disabled={!document || review || busy || !!change} read={id => document?.answers[id]} onAnswer={update}><div className="discovery-public">
     {accessOpen && <QuoteAuthDialog idea onClose={() => setAccessOpen(false)} onSave={send}/>}
-    <div className="discovery-topline"><span className="discovery-kicker"><i/> NEXI · TU PROYECTO EMPIEZA AQUÍ</span><Link href="/cotizar/web">Cotizador web visual <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
+    <div className="discovery-topline">
+      <span className="discovery-kicker">NEXI · Proyectos a medida</span>
+      <div className="discovery-top-actions">
+        <NexiTextSize/>
+        <Link href="/cotizar/web">Cotizador visual <ArrowUpRight size={15} aria-hidden="true"/></Link>
+      </div>
+    </div>
     {savedId ? <section className="discovery-success"><CheckCircle2 size={48} aria-hidden="true"/><h1 ref={heading} tabIndex={-1}>Tu idea ya tiene un siguiente paso.</h1><p>Recibimos <strong>{title}</strong>. El equipo revisará tus respuestas y los puntos que todavía quedan por definir.</p><ol><li>Entendemos tus objetivos y los procesos de tu negocio.</li><li>Conversamos contigo sobre las decisiones pendientes.</li><li>Preparamos el alcance y la propuesta para que puedas decidir.</li></ol><p className="discovery-note">El envío no confirma un presupuesto ni crea un contrato.</p><div className="discovery-success-actions"><Link className="discovery-action" href="/mi-cuenta/ideas">Ver mis ideas <ArrowRight size={17}/></Link><button type="button" className="discovery-secondary" onClick={() => { setDocument(null); setSavedId(''); setTitle(''); setConsent(false); }}>Explorar otra idea</button></div></section>
     : !document ? <>
       {recovery && <div className="discovery-resume"><Compass size={25} aria-hidden="true"/><div><strong>Tu idea sigue aquí.</strong><p>Encontramos tu avance de esta pestaña. Puedes retomarlo.</p></div><button className="discovery-action" onClick={resume}>Continuar mi idea <ArrowRight size={17}/></button><button className="discovery-link" onClick={() => { setRecovery(null); try { sessionStorage.removeItem(DISCOVERY_RECOVERY_KEY); } catch { /* optional recovery */ } }}>Descartar copia</button></div>}
-      <div className="discovery-hero"><div className="discovery-hero-copy"><span className="discovery-kicker">DE LO QUE IMAGINAS A LO QUE NECESITAS</span><h1>Tu próxima gran idea.<br/><em>Hagámosla clara.</em></h1><p>Una web que atraiga clientes. Un sistema que ordene tu negocio. Cuéntanos qué quieres mejorar y descubre, paso a paso, qué podemos construir contigo.</p><button type="button" className="discovery-action discovery-hero-action" disabled={!ready} onClick={() => start(templates.find(template => template.id === DEFAULT_DISCOVERY_TEMPLATE.id) || templates[0])}>Darle forma a mi idea <ArrowRight size={19}/></button><div className="discovery-promises"><span><Check size={16}/>Sin palabras complicadas</span><span><Check size={16}/>A tu ritmo</span><span><Check size={16}/>Sin compromiso</span></div></div><Blueprint/></div>
+      <div className="discovery-hero">
+        <div className="discovery-hero-copy">
+          <h1>Diseña tu próximo proyecto</h1>
+          <p>Consulta un precio aproximado para tu web o explora la idea con preguntas que se adaptan a tu negocio.</p>
+          <div className="discovery-hero-actions">
+            <a href="#estimacion-rapida" className="discovery-action">Ver estimación rápida <ArrowRight size={18} aria-hidden="true"/></a>
+            <button type="button" className="discovery-secondary" disabled={!ready} onClick={() => start(quickTemplate)}>Explorar mi idea</button>
+          </div>
+          <ol className="discovery-steps-summary">
+            <li><strong>Estimación rápida</strong> para tener un punto de partida.</li>
+            <li><strong>Entrevista</strong> para acordar funciones y detalles.</li>
+            <li><strong>Cotización formal</strong> con alcance, precio y plazo.</li>
+          </ol>
+        </div>
+        <DiscoveryQuickEstimate template={quickTemplate} onExplore={() => start(quickTemplate)}/>
+      </div>
       {isStaff && <p className="discovery-status">Estás en la experiencia del cliente. Para registrar una entrevista con notas y estimación, <Link href={auth.user?.role === 'admin' ? '/admin/entrevistas' : '/equipo/entrevistas'}>abre tu espacio de entrevistas</Link>.</p>}
       <section aria-labelledby="discovery-start-title"><div className="discovery-start-heading"><div><h2 id="discovery-start-title">No necesitas tenerlo todo resuelto.</h2><p>Empezamos por tu negocio. Las preguntas se adaptan a lo que elijas.</p></div></div><div className="discovery-template-grid">{templates.map(template => <button type="button" className="discovery-template-card" key={`${template.id}-${template.version}`} onClick={() => start(template)} disabled={!ready}><Compass size={30} aria-hidden="true"/><strong>{template.name}</strong><p>{template.description}</p><span>Empezar con mi idea <ArrowRight size={20}/></span></button>)}<div className="discovery-template-card discovery-explainer"><MessageCircle size={30} aria-hidden="true"/><strong>Tú conoces tu negocio.</strong><p>Nos cuentas tus retos con tus palabras. Si algo no está claro, lo dejamos pendiente para resolverlo juntos.</p></div><div className="discovery-template-card discovery-explainer"><FileCheck2 size={30} aria-hidden="true"/><strong>Una base para decidir.</strong><p>Al terminar tendrás una idea ordenada: objetivos, funciones, prioridades y preguntas que vale la pena conversar.</p></div></div></section>
       <p className="discovery-note"><LockKeyhole size={14}/> Puedes explorar sin registrarte. Tu idea se comparte con el equipo cuando decidas enviarla.</p>

@@ -109,3 +109,52 @@ Se rechaza una revisión obsoleta y cualquier nueva carga después de aprobar el
 Prueba selectiva: `npm run test:discovery-evidence`. Usa únicamente PGlite temporal y bloquea llamadas externas.
 
 Validación de evidencias: `npm run test:discovery-evidence` terminó correctamente: build + 66 comprobaciones, PGlite temporal, cero proveedores llamados y red externa bloqueada. Incluye permisos, CSRF, formato/MIME/firma, 2 MB, 10 archivos, repetición idempotente, descarga segura, hash, historial inmutable, congelación tras aprobación y exclusión del cliente incluso si una plantilla configura el campo como visible para ambos.
+
+## Referencia rápida aceptada antes de la entrevista
+
+Migración `024_discovery_quick_estimate.sql`: añade `discovery_interviews.quick_estimate` nullable. El snapshot conserva las opciones mínimas de cálculo, min/max, moneda, etiqueta, fecha del servidor, usuario que aceptó, consentimiento y versión de política. Un trigger impide cambiarlo después de insertar la entrevista. Los registros anteriores y la ruta guiada independiente reciben null.
+
+El POST `/api/account/discovery-interviews` admite opcionalmente:
+
+```json
+{
+  "quickEstimate": {
+    "input": {
+      "projectType": "landing",
+      "features": ["information", "whatsapp", "contact"],
+      "design": "essential",
+      "timeline": "flexible",
+      "hasOtherFunctions": false
+    },
+    "acknowledgedRange": {"min": 200, "max": 240}
+  }
+}
+```
+
+Los importes del ejemplo no sustituyen la consulta actual a `/api/public/estimate`. La aceptación recalcula con `estimateQuote`, las mismas opciones mínimas y la configuración vigente de facturación. La fila de configuración queda bloqueada en lectura hasta confirmar la transacción para evitar que un cambio de tarifa se intercale con el guardado.
+
+Solo se aceptan landing, web de negocio o catálogo simples, diseño esencial, plazo flexible e información básica; catálogo corresponde al tipo catálogo y los adicionales admitidos son WhatsApp, contacto y galería. Una selección que active revisión manual no se convierte en paquete cerrado. El servidor deriva y coteja solution.types, solution.modules, web.commerce y web.content con esas opciones, conservando los demás textos del cliente.
+
+Los envelopes de entrevista para el cliente autorizado y el equipo incluyen:
+
+```ts
+quickEstimate: {
+  min: number;
+  max: number;
+  currency: 'PEN';
+  label: string;
+  acceptedAt: string; // ISO, fecha del servidor
+} | null
+```
+
+La proyección no incluye tarifas internas ni margen. Guardar o editar la entrevista conserva la referencia original. Clonar empieza sin la aceptación de otro proyecto. El consentimiento y la clave de idempotencia pertenecen a la misma transacción: repetir exactamente una solicitud ya guardada devuelve su snapshot original aunque las tarifas hayan cambiado.
+
+Respuestas de conflicto del POST cliente:
+
+- `QUICK_ESTIMATE_CHANGED` (409): se entrega `quickEstimate` con min/max/currency/label actuales, sin acceptedAt. Se necesita revisar y aceptar de nuevo.
+- `QUICK_ESTIMATE_SCOPE_CHANGED` (409): las respuestas declaradas contradicen las opciones del cálculo.
+- `QUICK_ESTIMATE_UNAVAILABLE` (409 para cálculo que requiere revisión; 400 para plantilla incompatible): continuar mediante entrevista guiada.
+
+La aceptación registra interés preliminar. La revisión de requisitos y la cotización formal siguen siendo pasos posteriores. No se añadieron ni modificaron operaciones de archivado, contratos o aprobación comercial.
+
+Prueba focalizada: `npm run test:discovery-quick-estimate`. Usa base temporal, bloquea red externa y comprueba equivalencia con el calculador público, precios cambiantes, idempotencia, privacidad y snapshots inmutables.

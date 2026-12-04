@@ -61,3 +61,16 @@ El guardado del archivo es independiente de la revisión del documento: primero 
 
 
 
+
+## Recorrido del proyecto y lectura — 03-12-2026
+
+El administrador y el colaborador asignado trabajan en el mismo proyecto con tres etapas visibles: **Estimación rápida → Entrevista de alcance → Cotización formal**. El envelope puede incluir `quickEstimate` con `min`, `max`, `currency`, `label` y `acceptedAt`; se muestra como una referencia económica aceptada para continuar, nunca como aceptación de una cotización o aprobación del alcance. Si no existe, se informa que la entrevista comenzó directamente.
+
+La entrevista conserva etapas adaptativas y ahora agrupa las preguntas por módulo. Se pueden filtrar por módulo, pendientes, propuestas, confirmadas o errores; los filtros no mutan respuestas ni completitud. Los grupos detallados pueden abrirse con teclado y muestran su avance y el estado de cada respuesta.
+
+El tercer paso permite revisar la preparación de la propuesta. Requiere alcance y presupuesto aprobados para descargar la propuesta comercial revisada. Conserva un enlace explícito al flujo real de Cotizaciones formales (administrador) o Propuestas del equipo (colaborador). No existe una creación automática ni un vínculo Billing inferido: el envío y la aceptación formal se gestionan en ese flujo existente. No se marca la tercera etapa como emitida o aceptada por descargar un PDF.
+
+El selector compartido Letra grande está disponible en dashboard, editor y presentación. La superficie administrativa utiliza la paleta Azul noche y los tamaños compartidos de 18/22 px para preguntas y controles, con textos auxiliares 16/18 px. Las ayudas visuales compartidas tienen un propietario separado.
+
+
+Al cerrar un módulo o filtrar una pregunta se desmonta su campo y se cancela su dictado activo; una transcripción tardía no altera una pregunta oculta. El texto ya guardado se conserva.

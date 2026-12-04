@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Calculator } from 'lucide-react';
 import Link from 'next/link';
-import { billingBase } from '@/lib/billing/api';
+import { requestDiscoveryWebEstimate } from '@/lib/discovery-web-reference';
 import type { QuoteResult } from '@/lib/quote/contracts';
 import type { MinimalEstimateInput } from '@/lib/quote/estimate-input';
 
@@ -24,15 +24,7 @@ export function DiscoveryWebReference({ input }: { input: MinimalEstimateInput }
     setEstimate(null);
     setError('');
     try {
-      const response = await fetch(`${billingBase}/api/public/estimate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
-      });
-      if (!response.ok) throw new Error('El cálculo no está disponible en este momento. Puedes enviar tu idea de todos modos.');
-      const result = await response.json() as QuoteResult;
-      if (!result.custom && (!Number.isFinite(result.min) || !Number.isFinite(result.max) || result.currency !== 'PEN')) throw new Error('El cálculo no devolvió un rango válido. Lo podemos revisar contigo.');
+      const result = await requestDiscoveryWebEstimate(input, controller.signal);
       if (!controller.signal.aborted) setEstimate(result);
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'No se pudo obtener una referencia.');
