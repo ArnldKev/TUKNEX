@@ -1,0 +1,54 @@
+.discovery-quick {
+  min-width: 0;
+  scroll-margin-top: 108px;
+  padding: clamp(20px, 3.2vw, 34px);
+  border: 1px solid var(--nexi-line);
+  border-radius: 18px;
+  background: var(--nexi-panel);
+  box-shadow: 0 16px 36px #050b1860;
+}
+.discovery-quick-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nexi-accent);
+  font-size: var(--nexi-support-size);
+  font-weight: 650;
+}
+.discovery-quick h2 { font-size: clamp(25px, 2.6vw, 36px); line-height: 1.2; margin: 12px 0 20px; }
+.discovery-quick fieldset { min-inline-size: 0; border: 0; margin: 0 0 16px; padding: 0; }
+.discovery-quick form label { display: grid; gap: 8px; font-weight: 600; }
+.discovery-quick :is(select,input:not([type=checkbox])) {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--nexi-line);
+  background: var(--nexi-night);
+  color: var(--nexi-ink);
+  font: inherit;
+  font-weight: 400;
+}
+.discovery-quick .discovery-quick-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; margin-block: 16px 0; }
+.discovery-quick-features legend { margin-bottom: 8px; color: var(--nexi-secondary); font-size: var(--nexi-support-size); }
+.discovery-quick .discovery-quick-features label, .discovery-quick .discovery-quick-consent {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 9px 10px;
+  min-height: 44px;
+  border: 1px solid var(--nexi-line);
+  border-radius: 8px;
+  font-weight: 400;
+}
+.discovery-quick input[type=checkbox] { flex: 0 0 auto; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--nexi-accent); }
+.discovery-quick .discovery-quick-features label:has(input:checked) { background: var(--nexi-raised); border-color: var(--nexi-accent); }
+.discovery-quick-result { background: var(--nexi-night); border: 1px solid var(--nexi-line); border-radius: 10px; padding: 15px; margin: 16px 0; }
+.discovery-quick-result > span { color: var(--nexi-secondary); }
+.discovery-quick-result p { margin: 8px 0 0; font-size: var(--nexi-support-size); }
+.discovery-quick-result .discovery-secondary { margin-top: 12px; }
+.discovery-quick-price { display: block; color: var(--nexi-ink); font-size: clamp(24px, 2.7vw, 34px); line-height: 1.25; overflow-wrap: anywhere; }
+.discovery-quick .discovery-quick-consent { margin-top: 12px; }
+.discovery-quick-caption { font-size: var(--nexi-support-size); }
+@media (max-width:420px) { .discovery-quick :is(.discovery-action,.discovery-secondary) { width:100%; } }

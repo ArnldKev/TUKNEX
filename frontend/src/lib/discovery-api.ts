@@ -3,9 +3,10 @@
 import { billingBase, billingRequest, savePdf } from '@/lib/billing/api';
 import type { DiscoveryInterview, DiscoveryTemplate, DiscoveryAnswer } from '@/lib/discovery/schema';
 
+export interface DiscoveryQuickEstimate { min:number; max:number; currency:'PEN'; label:string; acceptedAt:string; }
 export interface DiscoveryRecord {
   id: string; title: string; clientId: string | null; assigneeId: string | null; createdById: string;
-  revision: number; document: DiscoveryInterview; createdAt: string; updatedAt: string;
+  quickEstimate?: DiscoveryQuickEstimate | null; revision: number; document: DiscoveryInterview; createdAt: string; updatedAt: string;
 }
 export interface DiscoveryTemplateRecord { template: DiscoveryTemplate; revision: number; publishedVersion?: number | null; updatedAt?: string; }
 export interface DiscoveryVersion { revision: number; title: string; reason: string; createdAt: string; document?: DiscoveryInterview; }
@@ -46,7 +47,3 @@ export function downloadDiscoveryJson(document: DiscoveryInterview, title: strin
 export function answerWith(value: DiscoveryAnswer['value'], status: DiscoveryAnswer['status'] = 'proposed'): DiscoveryAnswer {
   return { value, status, origin: 'administrator', evidence: [], updatedAt: new Date().toISOString() };
 }
-
-
-
-

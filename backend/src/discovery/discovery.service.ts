@@ -1,3 +1,4 @@
+import {quickEstimateAcknowledgementSchema,acceptQuickReference,applyQuickReferenceScope,exposeQuickReference,type QuickEstimateSnapshot} from './quick-estimate';
 import {DISCOVERY_EVIDENCE_MAX_FILES,validateDiscoveryEvidence,exposeDiscoveryEvidence} from './discovery-evidence';
 import {BadRequestException,ConflictException,ForbiddenException,HttpException,Inject,Injectable,NotFoundException,OnModuleInit,ServiceUnavailableException} from '@nestjs/common';
 import type {Request,Response} from 'express';
@@ -19,7 +20,7 @@ import {DISCOVERY_TEMPLATES,analyzeDiscovery,createDiscoveryInterview,deriveDisc
 
 const uuid=z.uuid(),identifier=z.string().regex(/^[a-z][a-z0-9_.-]{0,99}$/),revision=z.number().int().positive();
 const createSchema=z.object({templateId:identifier,templateVersion:revision.optional(),title:z.string().trim().min(1).max(180),clientId:uuid.nullable().optional(),assigneeId:uuid.nullable().optional(),idempotencyKey:uuid}).strict();
-const clientCreateSchema=z.object({templateId:identifier,templateVersion:revision,title:z.string().trim().min(1).max(180),answers:z.record(identifier,discoveryAnswerSchema),consent:z.literal(true),idempotencyKey:uuid}).strict();
+const clientCreateSchema=z.object({templateId:identifier,templateVersion:revision,title:z.string().trim().min(1).max(180),answers:z.record(identifier,discoveryAnswerSchema),consent:z.literal(true),idempotencyKey:uuid,quickEstimate:quickEstimateAcknowledgementSchema.optional()}).strict();
 const patchSchema=z.object({revision,title:z.string().trim().min(1).max(180).optional(),document:discoveryInterviewSchema,confirmDeactivation:z.boolean().optional(),clientId:uuid.nullable().optional(),assigneeId:uuid.nullable().optional()}).strict();
 const cloneSchema=z.object({idempotencyKey:uuid,title:z.string().trim().min(1).max(180).optional()}).strict();
 const canonical=(value:unknown):string=>JSON.stringify(value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,JSON.parse(canonical(v))])):Array.isArray(value)?value.map(v=>JSON.parse(canonical(v))):value);
@@ -66,7 +67,7 @@ export class DiscoveryService implements OnModuleInit{
   const analysisDocument=client?createDiscoveryInterview(publicDiscoveryTemplate(row.document.template)):row.document;
   if(client){const ids=new Set(analysisDocument.template.questions.map((q:{id:string})=>q.id));analysisDocument.answers=Object.fromEntries(Object.entries(row.document.answers).filter(([id])=>ids.has(id)));}
   const analysis=analyzeDiscovery(analysisDocument);
-  return {id:row.id,title:row.title,clientId:row.client_id,revision:row.revision,document,analysis,createdAt:date(row.created_at),updatedAt:date(row.updated_at),...(!client?{assigneeId:row.assignee_id,createdById:row.created_by}:{} )};
+  return {id:row.id,title:row.title,clientId:row.client_id,revision:row.revision,document,analysis,quickEstimate:exposeQuickReference(row.quick_estimate),createdAt:date(row.created_at),updatedAt:date(row.updated_at),...(!client?{assigneeId:row.assignee_id,createdById:row.created_by}:{} )};
  }
  private validateAnswers(document:DiscoveryInterview){
   const errors=document.template.questions.flatMap(q=>discoveryAnswerErrors(q,document.answers[q.id]));
@@ -95,7 +96,7 @@ export class DiscoveryService implements OnModuleInit{
    await this.actor(tx,a,client);
    const existing=(await tx.query('SELECT * FROM discovery_interviews WHERE created_by=$1 AND idempotency_key=$2',[a.id,input.idempotencyKey])).rows[0];
    if(existing){if(existing.input_hash!==inputHash)throw new ConflictException('Esta solicitud ya se guardó con datos distintos.');return this.expose(await this.scope(tx,a,existing.id,client),client);}
-   const template=await this.template(tx,input.templateId,input.templateVersion);
+   const template=await this.template(tx,input.templateId,input.templateVersion);let quickEstimate:QuickEstimateSnapshot|null=null;
    let document=createDiscoveryInterview(template);let clientId:string|null=client?a.clientId:null,clientUserId:string|null=client?a.id:null,assigneeId:string|null=client?null:a.role==='subadmin'?a.id:null;
    if(client&&'answers' in input){
     const allowed=new Set(publicDiscoveryTemplate(template).questions.map(q=>q.id));
@@ -107,8 +108,15 @@ export class DiscoveryService implements OnModuleInit{
     if(a.role!=='admin'&&staffInput.assigneeId&&staffInput.assigneeId!==a.id)throw new ForbiddenException('Solo el administrador puede asignar entrevistas.');
     const config=(await tx.query('SELECT configuration FROM discovery_pricing WHERE id=true')).rows[0];if(config)document.estimate=discoveryEstimateSchema.parse({...config.configuration,approved:false});
    }
+   if(client&&'quickEstimate' in input&&input.quickEstimate){
+    applyQuickReferenceScope(document,input.quickEstimate.input);
+    // Hold the billing row until commit: a tariff change cannot interleave acceptance.
+    await tx.query("SELECT id FROM configuracion WHERE id='billing' FOR SHARE");
+    const settings=await this.billing.settings(tx);
+    quickEstimate=acceptQuickReference(input.quickEstimate,settings.prices||{},a.id);
+   }
    this.validateAnswers(document);document.requirements.push(...deriveDiscoveryRequirements(document));document=this.state(parse(discoveryInterviewSchema,document));
-   const row=(await tx.query('INSERT INTO discovery_interviews(id,title,created_by,assignee_id,client_user_id,client_id,template_id,template_version,document,idempotency_key,input_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',[randomUUID(),input.title,a.id,assigneeId,clientUserId,clientId,template.id,template.version,JSON.stringify(document),input.idempotencyKey,inputHash])).rows[0];
+   const row=(await tx.query('INSERT INTO discovery_interviews(id,title,created_by,assignee_id,client_user_id,client_id,template_id,template_version,document,idempotency_key,input_hash,quick_estimate) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *',[randomUUID(),input.title,a.id,assigneeId,clientUserId,clientId,template.id,template.version,JSON.stringify(document),input.idempotencyKey,inputHash,quickEstimate?JSON.stringify(quickEstimate):null])).rows[0];
    await this.version(tx,row,a,'created');return this.expose(row,client);
   });
  }

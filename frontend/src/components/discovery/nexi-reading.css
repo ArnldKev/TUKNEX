@@ -1,0 +1,59 @@
+:root {
+  --nexi-font: 'Segoe UI', system-ui, sans-serif;
+  --nexi-text-size: 1.125rem;
+  --nexi-support-size: 1rem;
+  --nexi-ink: #f0f4f9;
+  --nexi-secondary: #c9d7e5;
+  --nexi-night: #101b2c;
+  --nexi-panel: #19283a;
+  --nexi-raised: #22374e;
+  --nexi-line: #637e98;
+  --nexi-accent: #80dded;
+}
+html[data-nexi-large-text] {
+  --nexi-text-size: 1.375rem;
+  --nexi-support-size: 1.125rem;
+}
+.nexi-text-size {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--nexi-line);
+  border-radius: 8px;
+  background: var(--nexi-panel);
+  color: var(--nexi-ink);
+  font: 600 var(--nexi-support-size)/1.4 var(--nexi-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.nexi-text-size[aria-pressed=true] {
+  background: var(--nexi-accent);
+  color: var(--nexi-night);
+  border-color: var(--nexi-accent);
+}
+.nexi-text-size:focus-visible { outline: 3px solid var(--nexi-accent); outline-offset: 4px; }
+
+/* Reading preferences apply to NEXI and its dialogs without changing the site shell. */
+.discovery, .ds-modal, .client-ideas, .discovery-public .quote-auth-modal {
+  --tk-display: var(--nexi-font);
+  --tk-body: var(--nexi-font);
+  font-family: var(--nexi-font);
+  font-size: var(--nexi-text-size);
+  line-height: 1.55;
+}
+.discovery, .ds-modal { --ds-muted: var(--nexi-secondary); --ds-line: var(--nexi-line); }
+.discovery :is(.ds-field,.ds-question-description,.ds-option,.ds-question-help,.ds-context p,.ds-context li,.ds-document-grid p,.ds-record p),
+.ds-modal :is(.ds-field,p,label,li) { font-size: var(--nexi-text-size); }
+.discovery .ds-question legend { font-size: calc(var(--nexi-text-size) + .1875rem); }
+.discovery :is(.ds-button,.ds-tabs button,.ds-stage-nav button,.ds-workspace-meta,.ds-chip,.ds-question-status label,.ds-table th),
+.ds-modal .ds-button { font-size: var(--nexi-support-size); }
+.discovery :is(input:not([type=checkbox]):not([type=radio]),textarea,select),
+.ds-modal :is(input:not([type=checkbox]):not([type=radio]),textarea,select),
+.discovery-public .quote-auth-modal input { font-size: var(--nexi-text-size); }
+.discovery .ds-question-status select { font-size: var(--nexi-support-size) !important; }
+.discovery .ds-stage-nav button { overflow-wrap: anywhere; }
+.client-ideas :is(p,dt,dd,button,input,label) { font-size: var(--nexi-text-size); }
+.client-ideas :is(p,dt) { color: var(--nexi-secondary); }

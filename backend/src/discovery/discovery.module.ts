@@ -1,3 +1,4 @@
+import {quickReferenceErrorPayload} from './quick-estimate';
 import {DISCOVERY_EVIDENCE_MAX_BYTES} from './discovery-evidence';
 import {Body,Controller,Get,Post,Patch,Param,Query,Req,Res,Inject,Module,UseGuards,UseInterceptors,UploadedFile,HttpException,ForbiddenException} from '@nestjs/common';
 import {FileInterceptor} from '@nestjs/platform-express';
@@ -37,7 +38,7 @@ class PublicDiscoveryController{
 class ClientDiscoveryController{
  constructor(@Inject(DiscoveryService)private s:DiscoveryService){}
  @Get()list(@Req()r:R){return this.s.list(r.account,true);}
- @Post()create(@Req()r:R,@Body()body:unknown){return this.s.create(r.account,body,true);}
+ @Post()async create(@Req()r:R,@Body()body:unknown,@Res({passthrough:true})res:Response){try{return await this.s.create(r.account,body,true);}catch(error){const payload=quickReferenceErrorPayload(error);if(!payload)throw error;res.status(payload.statusCode);return payload;}}
  @Get(':id')detail(@Req()r:R,@Param('id')id:string){return this.s.detail(r.account,id,true);}
  @Get(':id/export')file(@Req()r:R,@Param('id')id:string,@Query()query:unknown,@Res()res:Response){return this.s.export(r.account,id,query,res,true);}
 }

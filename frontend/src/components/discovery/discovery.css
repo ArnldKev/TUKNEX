@@ -137,3 +137,58 @@
 .ds-evidence-list span { font-size:13px; color:var(--ds-muted); }
 .ds-evidence-list button { flex:none; }
 @media(max-width:600px){ .ds-evidence-list li { align-items:start; flex-direction:column; } }
+/* Ordered project flow: inherited Azul noche, with readable shared text sizing. */
+.discovery { font-size:var(--nexi-text-size,18px); font-family:var(--nexi-font,var(--tk-body)); }
+.discovery, .ds-modal { --ds-bg:var(--nexi-night,var(--tk-night)); --ds-panel:var(--nexi-panel,var(--tk-navy)); --ds-raised:var(--nexi-raised,var(--tk-navy-raised)); --ds-text:var(--nexi-ink,var(--tk-ink-on-dark)); --ds-muted:var(--nexi-secondary,var(--tk-muted-on-dark)); --ds-line:var(--nexi-line,var(--tk-line-on-dark)); --ds-accent:var(--nexi-accent,var(--tk-accent)); --ds-focus:var(--nexi-accent,var(--tk-focus)); }
+.discovery :is(.ds-stage-title > p,.ds-reference-stage p,.ds-formal-stage p,.ds-question-description,.ds-option,.ds-field,.ds-module-content > p) { font-size:var(--nexi-text-size,18px); line-height:1.7; }
+.discovery .ds-field :is(input,select,textarea), .discovery .ds-question :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size:var(--nexi-text-size,18px) !important; }
+.discovery :is(.ds-button,.ds-tabs button,.ds-stage-nav button,.ds-question-help,.ds-metrics span,.ds-record p,.ds-workspace-meta,.ds-question-status label,.ds-question-context,.ds-context p,.ds-context li) { font-size:var(--nexi-support-size,1rem); }
+.discovery .ds-chip { font-size:var(--nexi-support-size,1rem); }
+.ds-project-flow { margin:24px 0 28px; }
+.ds-project-flow ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; margin:0; padding:0; }
+.ds-project-flow li { min-width:0; }
+.ds-project-flow button { display:flex; align-items:center; gap:14px; width:100%; min-height:108px; height:100%; padding:20px; border:1px solid var(--ds-line); border-radius:12px; background:var(--ds-panel); color:var(--ds-text); text-align:left; font:inherit; }
+.ds-project-flow button[aria-current=step] { border-color:var(--ds-accent); box-shadow:inset 0 3px 0 var(--ds-accent); background:var(--ds-raised); }
+.ds-flow-marker { display:grid; place-items:center; width:38px; height:38px; flex:none; border:1px solid var(--ds-line); border-radius:50%; color:var(--ds-muted); font-weight:700; font-size:16px; }
+.ds-flow-marker.complete { color:var(--ds-good); border-color:currentColor; }
+.ds-project-flow button > span:nth-child(2) { flex:1; min-width:0; }
+.ds-project-flow strong { display:block; font-size:var(--nexi-text-size,18px); line-height:1.4; }
+.ds-project-flow small { display:block; margin-top:6px; color:var(--ds-muted); font-size:var(--nexi-support-size,1rem); line-height:1.5; }
+.ds-flow-icon { flex:none; color:var(--ds-muted); }
+.ds-reference-stage > .ds-kicker,.ds-formal-stage > .ds-kicker { margin-bottom:18px; }
+.ds-reference-stage h2,.ds-formal-stage h2 { font-size:clamp(25px,2.3vw,34px); line-height:1.25; }
+.ds-reference-snapshot { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; margin:28px 0; padding:26px 0; border-block:1px solid var(--ds-line); }
+.ds-reference-snapshot h3 { margin:16px 0 10px; font-size:calc(var(--nexi-text-size,18px) + 4px); }
+.discovery .ds-reference-snapshot .ds-reference-range { font:650 clamp(26px,2.8vw,42px)/1.3 var(--tk-body); letter-spacing:-.03em; color:var(--ds-text); margin:18px 0; }
+.ds-reference-range > span { color:var(--ds-muted); font-weight:400; }
+.ds-reference-badge { margin:8px 0 0 8px; }
+.ds-formal-checklist { list-style:none; padding:0; margin:24px 0; display:grid; gap:16px; }
+.ds-formal-checklist li { display:flex; align-items:start; gap:14px; padding:18px; border:1px solid var(--ds-line); border-radius:10px; }
+.ds-formal-checklist li > span { display:grid; place-items:center; flex:none; width:28px; height:28px; border:1px solid currentColor; border-radius:50%; }
+.ds-formal-checklist .complete { color:var(--ds-good); }
+.ds-formal-checklist .pending { color:var(--ds-warning); }
+.ds-formal-checklist p { margin:6px 0 0; color:var(--ds-muted); }
+.ds-question-groups { display:grid; gap:20px; }
+.ds-question-filters { padding:20px; border:1px solid var(--ds-line); border-radius:12px; background:var(--ds-panel); }
+.ds-filter-caption { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.ds-question-filters p { margin-bottom:0; font-size:var(--nexi-support-size,1rem); }
+.ds-module-group { min-width:0; border:1px solid var(--ds-line); border-radius:14px; background:var(--ds-panel); overflow:clip; }
+.ds-module-group > summary { display:flex; align-items:center; gap:14px; min-height:90px; padding:20px 22px; list-style:none; cursor:pointer; touch-action:manipulation; }
+.ds-module-group > summary::-webkit-details-marker { display:none; }
+.ds-module-heading { flex:1; min-width:0; display:grid; gap:7px; }
+.ds-module-heading strong { font-size:calc(var(--nexi-text-size,18px) + 3px); line-height:1.4; }
+.ds-module-heading > span { color:var(--ds-muted); font-size:var(--nexi-support-size,1rem); }
+.ds-module-chevron { flex:none; }
+.ds-module-group[open] > summary { border-bottom:1px solid var(--ds-line); }
+.ds-module-group[open] .ds-module-chevron { transform:rotate(180deg); }
+.ds-module-content { padding:20px; }
+.ds-module-content > p:first-child { margin-top:0; margin-bottom:22px; }
+.ds-module-content .ds-question { background:var(--ds-bg); }
+.ds-question-context { display:flex; gap:10px 16px; flex-wrap:wrap; align-items:center; color:var(--ds-muted); margin:0 0 12px; }
+.ds-question-context .pending { color:var(--ds-warning); }
+.ds-question-context .good { color:var(--ds-good); }
+.ds-question-context .error { color:var(--ds-error); }
+@media(hover:hover) and (pointer:fine) { .ds-project-flow button:not(:disabled):hover,.ds-module-group > summary:hover { border-color:var(--ds-accent); color:var(--ds-focus); } }
+@media(max-width:1280px) { .ds-flow-icon { display:none; } .ds-project-flow button { padding:16px; gap:10px; } }
+@media(max-width:700px) { .ds-project-flow ol,.ds-reference-snapshot { grid-template-columns:1fr; } .ds-project-flow button { min-height:88px; } .ds-flow-icon { display:block; } .ds-reference-snapshot { gap:12px; } .ds-module-group > summary { padding:18px 14px; gap:9px; } .ds-module-content { padding:16px 12px; } .ds-module-group > summary .ds-chip { display:none; } .ds-reference-badge { margin-left:0; } }
+.discovery .ds-stage-title h2 { scroll-margin-top:100px; }

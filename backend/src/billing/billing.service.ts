@@ -112,8 +112,8 @@ export class BillingService {
       }
     }
   }
-  async settings() {
-    const stored = (await queryOne(this.db, "SELECT datos FROM configuracion WHERE id='billing'")).datos as {
+  async settings(tx:Sql=this.db) {
+    const stored = (await queryOne(tx, "SELECT datos FROM configuracion WHERE id='billing'")).datos as {
       issuer: Issuer;
       rates: BillingData['rates'];
       prices?: Record<string, number>;

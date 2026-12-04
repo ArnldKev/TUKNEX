@@ -1,3 +1,5 @@
+import { billingBase } from './billing/api';
+import type { QuoteResult } from './quote/contracts';
 import type { DiscoveryInterview } from './discovery/schema';
 import type { MinimalEstimateInput } from './quote/estimate-input';
 
@@ -31,4 +33,17 @@ export function discoveryWebEstimateInput(document: DiscoveryInterview): Minimal
     features,
     hasOtherFunctions: false,
   };
+}
+
+export async function requestDiscoveryWebEstimate(input: MinimalEstimateInput, signal: AbortSignal): Promise<QuoteResult> {
+  const response = await fetch(`${billingBase}/api/public/estimate`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input), signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+  });
+  if (!response.ok) throw new Error('La estimación no está disponible en este momento. Puedes contar tu idea y revisarla con el equipo.');
+  const result = await response.json() as QuoteResult;
+  if (typeof result?.custom !== 'boolean' || (!result.custom && (
+    result.currency !== 'PEN' || !Number.isFinite(result.min) || !Number.isFinite(result.max) || result.min < 0 || result.max < result.min
+  ))) throw new Error('El cálculo no devolvió una referencia válida. Puedes revisarla con el equipo.');
+  return result;
 }
